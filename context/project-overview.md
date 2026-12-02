@@ -1,126 +1,82 @@
-# DilliBites AI Frontend
+# DilliBites AI Service
 
 ## Overview
 
-DilliBites AI Frontend is the customer-facing web application for discovering and reviewing street food vendors. Built using React, the application enables users to browse vendors, submit ratings and reviews, search for food based on their preferences, and receive AI-powered recommendations and insights. The frontend communicates exclusively with the DilliBites AI Backend, which manages all business logic and data persistence while acting as a gateway to the DilliBites AI Service for recommendation, review intelligence, semantic search, and conversational food discovery. This architecture allows the frontend to remain lightweight, responsive, and completely independent of AI implementation details.
-
----
+The DilliBites AI service is an independent Python FastAPI microservice that powers semantic food discovery, review embeddings, RAG answers, recommendation ranking, sentiment analysis, review summarization, fake-review detection, and LLM routing. It consumes review and user-context data from the Node.js backend, stores vectors in ChromaDB, uses Groq as the primary LLM provider, and falls back to Ollama when required.
 
 ## Goals
 
-1. Build a modern, responsive web application that allows users to discover, review, and explore street food vendors through an intuitive user experience.
-2. Consume backend REST APIs to perform all business operations while seamlessly presenting AI-powered recommendations, summaries, and insights to users.
-3. Provide a scalable and reusable frontend architecture that separates UI components, business state, routing, and API communication.
-
----
+1. Convert reviews and relevant vendor text into searchable embeddings with `BAAI/bge-small-en-v1.5` and store them in ChromaDB.
+2. Answer natural language food discovery questions using retrieval-augmented generation over trusted platform data.
+3. Produce ranked vendor recommendations using ratings, review sentiment, popularity, recency, distance, preferences, price, open-now state, and food category signals.
+4. Provide reusable APIs for sentiment analysis, review summaries, fake-review detection, semantic search, and AI chat.
 
 ## Core User Flow
 
-1. The user opens the DilliBites AI web application.
-2. The application loads food categories, locations, and featured vendors from the backend.
-3. The user browses vendors or searches using filters or natural language.
-4. The frontend sends requests to the backend, which retrieves business data and AI-generated recommendations when required.
-5. The user views vendor details, ratings, customer reviews, and AI-generated review summaries.
-6. The user submits a rating and review for a vendor.
-7. The frontend displays updated ratings and AI-generated review analysis after submission.
-8. The user explores similar vendors, trending foods, and personalized recommendations powered by the AI Service through the backend.
-
----
+1. Backend saves a review or vendor-content change in PostgreSQL.
+2. Backend sends an indexing event or API request to the AI service.
+3. AI service generates embeddings and stores or updates vectors in ChromaDB.
+4. User asks a natural language question through the frontend and backend.
+5. AI service embeds the question, retrieves similar reviews and vendor context from ChromaDB, and builds a grounded prompt.
+6. Groq generates the primary answer; Ollama is used as fallback when configured and needed.
+7. AI service returns ranked vendors, explanation snippets, source references, and confidence metadata to the backend.
 
 ## Features
 
-### Home & Discovery
+### Embeddings and Vector Search
 
-* Browse featured street food vendors.
-* Explore food categories.
-* Filter vendors by location, food type, and budget.
-* View trending foods and trending vendors.
-* Perform natural language food search.
-* Display AI-powered recommendations.
+- Generate embeddings for reviews and vendor text.
+- Use `BAAI/bge-small-en-v1.5` as the zero-cost default embedding model; allow `BAAI/bge-base-en-v1.5` as a higher-resource configuration option.
+- Store review embeddings in ChromaDB with `vendor_id`, `food_item`, `location`, `category`, `rating`, `review_date`, `user_id`, `review_id`, and chunk metadata.
+- Keep short street food reviews as a single chunk when possible.
+- Split longer reviews with recursive character splitting at semantic boundaries using 350-450 tokens, approximately 700-900 characters, with 60-80 token overlap, approximately 120-160 characters.
+- Run semantic search for dish, cuisine, vendor, area, and intent-like queries.
+- Support embedding sync, update, and delete workflows.
 
-### Vendor Management
+### RAG and AI Chat
 
-* View vendor listings.
-* View detailed vendor information.
-* Display average ratings and review counts.
-* Browse customer reviews.
-* Display AI-generated review summaries.
-* Display similar vendor recommendations.
+- Retrieve relevant reviews and vendor context for user questions.
+- Build prompts for food recommendations, vendor comparisons, best dishes, and nearby options.
+- Return ranked vendor recommendations with concise reasoning.
+- Maintain chat API contracts for backend consumption.
 
-### Review Experience
+### Recommendations
 
-* Submit ratings and reviews.
-* Edit and delete reviews (if supported by the backend).
-* Display AI-generated sentiment analysis.
-* Display extracted review keywords and tags.
-* Show updated vendor ratings after review submission.
+- Combine semantic relevance with overall rating, review count, sentiment, popularity, recent reviews, distance, cuisine preference, price, open-now status, food category, and personalization signals.
+- Support trending and personalized recommendation modes as MVP-compatible interfaces.
 
-### AI Experience
+### Review Intelligence
 
-* Display personalized recommendations.
-* Display recommendation explanations.
-* Display AI-generated vendor summaries.
-* Display trending food insights.
-* Display similar vendors.
-* Support conversational food search.
+- Summarize large review sets into short vendor insights.
+- Extract sentiment by dimensions such as taste, hygiene, service, and value.
+- Detect likely spam, duplicate, copy-paste, or AI-generated reviews for moderation workflows.
 
-### Application Infrastructure
+### LLM Routing
 
-* Client-side routing.
-* Responsive layouts.
-* Shared UI components.
-* API integration layer.
-* Global state management.
-* Loading states.
-* Error handling.
-* Notification system.
-
----
+- Use Groq as the primary LLM inference provider.
+- Use Ollama as local fallback when configured.
+- Keep provider-specific code behind routing interfaces.
 
 ## Scope
 
 ### In Scope
 
-* React application.
-* Responsive user interface.
-* Vendor listing pages.
-* Vendor details page.
-* Review submission forms.
-* Recommendation page.
-* Natural language search interface.
-* Category and location filters.
-* Integration with backend REST APIs.
-* Display of AI-generated recommendations and insights.
-* Client-side routing.
-* Shared component library.
-* API service layer.
-* Global state management.
-* Error handling and loading states.
+- Python FastAPI service using LangChain, Sentence Transformers, ChromaDB, Groq API, Ollama, Pydantic, SQLAlchemy, Alembic, and Docker Compose.
+- AI APIs for embedding sync, semantic search, recommendations, RAG chat, sentiment, review summaries, moderation signals, and health checks.
+- Structured request/response schemas for backend integration.
+- Tests for prompt construction, retrieval, ranking, schema validation, and provider fallback behavior.
 
 ### Out of Scope
 
-* Business logic implementation.
-* Database access.
-* SQL queries.
-* Authentication and authorization.
-* Vendor CRUD implementation.
-* Review CRUD implementation.
-* Retrieval-Augmented Generation (RAG).
-* Prompt engineering.
-* Large Language Model (LLM) integration.
-* Vector database operations.
-* Embedding generation.
-* AI Service communication.
-* Direct communication with Groq or Ollama.
-* Direct communication with the DilliBites AI Service.
-
----
+- User authentication UI, frontend rendering, and dashboard implementation.
+- Source-of-truth relational CRUD for users, vendors, reviews, and ratings.
+- Direct public browser access to AI endpoints.
+- Payment, delivery, loyalty, social videos, OCR, voice search, and multilingual support in MVP v1.0.
 
 ## Success Criteria
 
-1. Users can browse vendors, categories, locations, and reviews through a responsive web interface powered by backend APIs.
-2. Users can successfully submit reviews and ratings, with updated information reflected in the UI.
-3. Users can request personalized recommendations, AI-generated summaries, trending insights, and conversational search results without the frontend being aware of AI implementation details.
-4. The application consumes only the backend REST APIs and never communicates directly with the DilliBites AI Service.
-5. The frontend provides consistent loading states, validation feedback, and error handling across all pages.
-6. The application is modular, reusable, and scalable, allowing new business features and AI-powered experiences to be added without major architectural changes.
+1. A review indexing request creates or updates the expected ChromaDB vector record.
+2. A natural language recommendation request retrieves relevant review context and returns ranked vendors.
+3. Sentiment, summary, and moderation APIs return stable typed responses for backend workflows.
+4. Groq primary routing and Ollama fallback behavior are observable and testable.
+5. Tests cover retrieval, ranking, prompt inputs, provider routing, and failure handling.

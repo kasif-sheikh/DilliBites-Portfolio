@@ -1,87 +1,60 @@
-# Welcome to React Router!
+# DilliBites - AI-Powered Food Discovery Platform
 
-A modern, production-ready template for building full-stack React applications using React Router.
+A full-stack food discovery application combining a Next.js frontend, Express backend, PostgreSQL database, and Python FastAPI AI service.
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+## Project Structure
+
+- frontend/ - Next.js, React and TypeScript
+- backend/ - Node.js, Express and Prisma
+- ai-service/ - Python, FastAPI, ChromaDB and RAG
+- postgres-setup/ - PostgreSQL configuration
+- context/ - Project documentation
+
+## Local Services
+
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:3000 |
+| Backend | http://localhost:4000 |
+| AI Service | http://localhost:8000 |
+
+## Setup
+
+Install dependencies in each service directory and configure its environment file using the corresponding .env.example template.
+
+### Backend
+
+    cd backend
+    npm install
+    Copy-Item .env.example .env
+    npm run db:generate
+    npm run dev
+
+### Frontend
+
+    cd frontend
+    npm install
+    Copy-Item .env.example .env.local
+    npm run dev
+
+### AI Service
+
+    cd ai-service
+    python -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+    pip install -e .
+    Copy-Item .env.example .env
+    python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 ## Features
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
+- Food and vendor discovery
+- Food listing search and filters
+- Semantic search using embeddings
+- AI-powered conversational food discovery with RAG
+- PostgreSQL-backed application data
 
-## Getting Started
+## Security
 
-### Installation
-
-Install the dependencies:
-
-```bash
-npm install
-```
-
-### Development
-
-Start the development server with HMR:
-
-```bash
-npm run dev
-```
-
-Your application will be available at `http://localhost:5173`.
-
-## Building for Production
-
-Create a production build:
-
-```bash
-npm run build
-```
-
-## Deployment
-
-### Docker Deployment
-
-To build and run using Docker:
-
-```bash
-docker build -t my-app .
-
-# Run the container
-docker run -p 3000:3000 my-app
-```
-
-The containerized application can be deployed to any platform that supports Docker, including:
-
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
-
-### DIY Deployment
-
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
-
-Make sure to deploy the output of `npm run build`
-
-```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
-```
-
-## Styling
-
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
-
----
-
-Built with ❤️ using React Router.
+- Never commit real .env files, database passwords or API keys.
+- Keep local ChromaDB data and generated files out of version control.

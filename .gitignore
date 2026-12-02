@@ -1,7 +1,55 @@
-.DS_Store
+﻿# Environment variables and secrets
 .env
-/node_modules/
+.env.*
+!.env.example
+!.env.*.example
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
 
-# React Router
-/.react-router/
-/build/
+# Dependencies
+node_modules/
+.venv/
+venv/
+env/
+
+# Build output
+.next/
+build/
+dist/
+.react-router/
+coverage/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# AI vector database and generated data
+.chroma/
+chroma/
+vectorstore/
+
+# TypeScript and tooling
+*.tsbuildinfo
+.eslintcache
+
+# Logs
+*.log
+logs/
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local backups
+*-local-backup/
+*-old/
+*Backup*/
+
+# Private keys and certificates
+*.pem
+*.key

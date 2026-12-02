@@ -2,285 +2,59 @@
 
 ## Stack
 
-| Layer             | Technology                     | Role                                                                |
-| ----------------- | ------------------------------ | ------------------------------------------------------------------- |
-| Runtime           | Node.js 22 LTS                 | JavaScript runtime for local development and build tooling          |
-| Framework         | React 19 + Vite                | Component-based frontend framework with fast development experience |
-| Language          | JavaScript (ES2023)            | Frontend application development                                    |
-| Routing           | React Router v7                | Client-side routing and navigation                                  |
-| Styling           | Tailwind CSS v4                | Utility-first responsive styling                                    |
-| UI Components     | Shadcn/UI + Radix UI           | Accessible and reusable UI components                               |
-| Icons             | Lucide React                   | Modern icon library                                                 |
-| HTTP Client       | Axios                          | Communication with the DilliBites AI Backend                        |
-| State Management  | Zustand                        | Lightweight global state management                                 |
-| Forms             | React Hook Form                | Form state management and validation                                |
-| Notifications     | Sonner                         | Toast notifications and user feedback                               |
-| Data Fetching     | TanStack Query                 | Server state management, caching, and API synchronization           |
-| API Documentation | Swagger (Backend)              | Backend API reference during development                            |
-| Testing           | Vitest + React Testing Library | Component and integration testing                                   |
-| Code Quality      | ESLint + Prettier              | Linting and code formatting                                         |
-
----
-
-# System Boundaries
-
-* `pages/` — Owns application screens and route-level UI.
-* `components/` — Reusable presentation components shared across pages.
-* `layouts/` — Application layouts, navigation, and page wrappers.
-* `features/` — Business-specific UI modules such as vendors, reviews, recommendations, and search.
-* `services/` — Handles all communication with the DilliBites AI Backend using Axios.
-* `store/` — Global application state using Zustand.
-* `hooks/` — Reusable custom React hooks.
-* `context/` — React Context providers for application-wide concerns.
-* `routes/` — Centralized route configuration.
-* `utils/` — Shared helper functions, constants, formatters, and utility methods.
-* `assets/` — Static assets including images, icons, and fonts.
-* `styles/` — Global styles and Tailwind configuration.
-
----
-
-# Storage Model
-
-* **Backend APIs**: Source of truth for vendors, reviews, categories, locations, ratings, and AI-powered responses.
-* **Browser Memory (React State)**: Stores temporary UI state, modal state, selected filters, and current user interactions.
-* **TanStack Query Cache**: Caches API responses to reduce unnecessary network requests.
-* **Local Storage (Optional)**: Stores UI preferences such as theme, recently selected filters, or search history.
-* **Environment Configuration**: Stores backend base URL and application configuration for different environments.
-
-The frontend does **not** store business data permanently. PostgreSQL remains the single source of truth through the backend.
-
----
-
-# External Dependencies
-
-## DilliBites AI Backend
-
-Responsible for:
-
-* Vendor Management
-* Review Management
-* Categories
-* Locations
-* Ratings
-* Business Validation
-* AI Service Integration
-
-The frontend communicates **only** with the backend.
-
----
-
-## DilliBites AI Service
-
-The frontend never communicates directly with the AI Service.
-
-AI-powered capabilities such as:
-
-* Recommendations
-* Review Summaries
-* Sentiment Analysis
-* Similar Vendors
-* Trending Foods
-* Natural Language Search
-
-are accessed indirectly through backend APIs.
-
----
-
-# Request Flow
-
-## Standard Business Flow
-
-```text
-React Component
-        │
-        ▼
-Feature Hook
-        │
-        ▼
-Axios Service
-        │
-        ▼
-DilliBites AI Backend
-        │
-        ▼
-PostgreSQL
-        │
-        ▼
-Backend Response
-        │
-        ▼
-TanStack Query
-        │
-        ▼
-React Component
-```
-
----
-
-## AI Recommendation Flow
-
-```text
-React Component
-        │
-        ▼
-Recommendation Feature
-        │
-        ▼
-Axios Service
-        │
-        ▼
-DilliBites AI Backend
-        │
-        ▼
-DilliBites AI Service
-        │
-AI Recommendation
-        │
-        ▼
-Backend
-        │
-        ▼
-Axios
-        │
-        ▼
-React UI
-```
-
-The frontend remains completely unaware of the AI implementation.
-
----
-
-# State Management Model
-
-## Global State (Zustand)
-
-Store only application-wide state:
-
-* Selected location
-* Selected category
-* Search preferences
-* Theme
-* Global loading indicators
-* Notification state
-
----
-
-## Server State (TanStack Query)
-
-Manage:
-
-* Vendors
-* Reviews
-* Categories
-* Locations
-* Recommendations
-* Trending vendors
-* Trending foods
-* Similar vendors
-* Review summaries
-
-Never duplicate server state inside Zustand.
-
----
-
-## Local Component State
-
-Use React state for:
-
-* Form inputs
-* Modal visibility
-* Dropdown selections
-* Temporary UI interactions
-* Animation state
-
----
-
-# Navigation Structure
-
-```text
-/
-├── Home
-├── Vendors
-│     └── Vendor Details
-├── Recommendations
-├── Search
-├── Trending
-└── Not Found
-```
-
----
-
-# Auth and Access Model
-
-* The workshop MVP does not include user authentication.
-* All backend APIs are publicly accessible for demonstration purposes.
-* The frontend never stores backend credentials or AI Service API keys.
-* Backend API configuration is loaded through environment variables.
-* The frontend must never communicate directly with the AI Service.
-
----
-
-# Component Responsibilities
-
-## Pages
-
-Responsible for:
-
-* Route composition
-* Data fetching
-* Page-level layouts
-
-Must not contain reusable business UI.
-
----
-
-## Components
-
-Responsible for:
-
-* Rendering UI
-* Receiving props
-* User interaction
-
-Must remain presentation-focused.
-
----
-
-## Feature Modules
-
-Responsible for:
-
-* Vendor workflows
-* Recommendation workflows
-* Review workflows
-* Search workflows
-
-Feature modules coordinate components, hooks, and services.
-
----
-
-## Services
-
-Responsible for:
-
-* Backend API communication
-* Request configuration
-* Response normalization
-* Error handling
-
-Services must never contain UI logic.
-
----
-
-# Invariants
-
-1. The frontend must communicate exclusively with the DilliBites AI Backend; it must never call the AI Service directly.
-2. All business data originates from backend APIs; the frontend must not implement business rules or database logic.
-3. AI-powered features (recommendations, summaries, sentiment, trending, semantic search) are displayed exactly as returned by the backend and must not be recalculated or interpreted on the client.
-4. Components must remain presentation-focused; business workflows belong in feature modules and custom hooks.
-5. Server state must be managed through TanStack Query, while UI state must be managed through React state or Zustand. The same data must not exist in multiple state stores.
-6. All API communication must pass through the centralized `services/` layer using Axios.
-7. Shared UI components must remain reusable and independent of specific business features.
-8. Every page must gracefully handle loading, empty, success, and error states.
-9. The application must remain fully responsive across desktop, tablet, and mobile screen sizes.
-10. The frontend must remain independently deployable without requiring changes to the backend or AI Service contracts.
+| Layer | Technology | Role |
+| ----- | ---------- | ---- |
+| Framework | FastAPI + Python | HTTP API service for AI workflows |
+| Schemas | Pydantic | Request/response validation and typed contracts |
+| Embeddings | Sentence Transformers with `BAAI/bge-small-en-v1.5` | Zero-cost review and query vector generation; `BAAI/bge-base-en-v1.5` is the optional higher-resource alternative |
+| Vector DB | ChromaDB | Semantic review and vendor-context retrieval |
+| LLM | Groq API | Primary LLM inference provider |
+| LLM Fallback | Ollama | Local fallback model provider |
+| Orchestration | LangChain | Retrieval, prompt composition, and model-chain utilities |
+| Persistence | SQLAlchemy + Alembic | AI service metadata where local persistence is required |
+| Deployment | Docker Compose | Local and production service orchestration |
+
+## System Boundaries
+
+- `app/api/` - FastAPI routers for chat, recommendations, embeddings, search, sentiment, summaries, moderation, and health.
+- `app/core/` - Application startup, dependency wiring, security for service-to-service access, errors, logging, and shared constants.
+- `app/config/` - Environment settings and provider configuration.
+- `app/database/` - SQLAlchemy session setup, Alembic integration, and AI-service metadata repositories.
+- `app/embeddings/` - BGE embedding model loading, batching, normalization, semantic-aware chunking, and embedding generation.
+- `app/vectorstore/` - ChromaDB collection management, upserts, deletes, filtering, and similarity search.
+- `app/llm/` - Groq and Ollama clients, provider routing, retries, timeout handling, and fallback policy.
+- `app/rag/` - Retrieval pipeline, context assembly, prompt execution, and grounded answer formatting.
+- `app/recommendation/` - Ranking algorithms and recommendation feature weighting.
+- `app/sentiment/` - Review sentiment extraction and dimension-level scoring.
+- `app/summarization/` - Vendor review summaries and concise insight generation.
+- `app/moderation/` - Spam, duplicate, copy-paste, and AI-generated review detection.
+- `app/prompts/` - Prompt templates and prompt versioning.
+- `app/schemas/` - Pydantic request, response, and internal contract models.
+- `app/models/` - SQLAlchemy models for AI-owned metadata if required.
+- `app/services/` - Application services that compose domain workflows.
+- `app/workers/` - Background workers for embedding sync and batch jobs.
+- `app/utils/` - Pure helpers with no provider-specific side effects.
+- `tests/` - Unit and integration tests for AI workflows.
+
+## Storage Model
+
+- **ChromaDB**: Review embeddings, vendor context vectors, metadata filters, collection state, and semantic retrieval indexes.
+- **Vector metadata**: Each review chunk stores `vendor_id`, `food_item`, `location`, `category`, `rating`, `review_date`, `user_id`, `review_id`, `chunk_id`, `chunk_index`, and source text boundaries for filtering and traceability.
+- **PostgreSQL through backend**: Source-of-truth user, vendor, review, rating, menu, area, city, image, favorite, and chat data. AI service should not replace backend ownership.
+- **AI metadata database**: Optional local SQLAlchemy-managed records for prompt versions, provider events, indexing state, batch jobs, and evaluation artifacts.
+- **Model/provider configuration**: Environment variables control Groq credentials, Ollama host, embedding model name, vector collection names, timeouts, and feature flags.
+
+## Auth and Access Model
+
+- AI endpoints are service-to-service APIs intended for the Node.js backend, not direct browser use.
+- Backend supplies authenticated and authorized user/vendor context in requests.
+- AI service validates service credentials, request schemas, and allowed operation modes.
+- AI service must not make independent authorization decisions about customer, vendor, or admin ownership unless the backend contract explicitly supplies the required facts.
+
+## Invariants
+
+1. ChromaDB vector records must be traceable to source review/vendor IDs, chunk IDs, and metadata supplied by the backend.
+2. RAG answers must be grounded in retrieved platform data and must not invent vendor facts.
+3. LLM provider failures must return controlled errors or use configured fallback behavior.
+4. Prompt templates and ranking behavior must be versioned or documented when changed.
+5. AI service must not become the source of truth for relational business data.
